@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>STUDIO Virtual Store</title>
+<meta name="claude:search" content="An interactive 3D virtual retail flagship called STUDIO. Walk a light-oak showroom with a clothing rack of realistic jackets, sneaker wall, cap pegboard and bag cubbies, hover garments, open a 3D product viewer, pick a size and add to a cart drawer. Looks like a luxury sneaker or fashion brand store.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--bg:#faf9f6;--glass:rgba(255,255,255,.62);--line:rgba(0,0,0,.1);--acc:#10b981;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#111;--bg:#faf9f6}}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink);overflow:hidden;cursor:none}
+button{font:inherit;cursor:none;color:inherit}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 40px rgba(0,0,0,.12)}
+#top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;z-index:5;pointer-events:none}
+#top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;line-height:1}.brand i{width:30px;height:30px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font:600 15px 'Cormorant Garamond',serif;font-style:normal}
+.brand b{font-size:16px;letter-spacing:.08em}.brand small{display:block;font-size:8px;letter-spacing:.2em;color:#666;margin-top:3px}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);position:relative}
+.badge{position:absolute;top:-3px;right:-3px;background:#000;color:#fff;border-radius:99px;font-size:10px;min-width:18px;height:18px;display:grid;place-items:center}
+#dock{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:99px;z-index:5;max-width:94vw;overflow-x:auto}
+#dock button{border:0;background:none;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:500;transition:.35s}
+#dock button.on{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#tag{position:fixed;left:0;top:0;z-index:4;pointer-events:none;padding:9px 16px;border-radius:12px;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .25s,scale .45s cubic-bezier(.3,1.6,.5,1);scale:.7;background:rgba(255,255,255,.85)}
+#tag.on{opacity:1;scale:1}
+#cur{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px;border:1.5px solid #000;border-radius:50%;z-index:99;pointer-events:none;transition:scale .25s,background .25s}
+#cur.h{scale:2.6;background:rgba(16,185,129,.18);border-color:var(--acc)}
+#modal{position:fixed;inset:0;z-index:10;display:none;background:rgba(40,38,34,.55);backdrop-filter:blur(6px);padding:3vh 3vw}
+#sheet{display:grid;grid-template-columns:1.05fr 1fr;height:100%;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.4)}
+.L{position:relative;background:radial-gradient(#fff,#ecebe7)}.L canvas{width:100%;height:100%;display:block;touch-action:none}
+#x{position:absolute;top:18px;left:18px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:18px;z-index:2;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.views{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;padding:4px;background:#efeeea;border-radius:99px}
+.views button{border:0;background:none;padding:7px 16px;border-radius:99px;font-size:13px;color:#666}.views button.on{background:#fff;color:#000;box-shadow:0 1px 6px rgba(0,0,0,.1)}
+.Rt{position:relative;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center}
+.Rt .ib{position:absolute;top:18px;right:18px}
+.crumb{align-self:flex-start;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12px;color:#555}
+h2{font:500 clamp(30px,3.6vw,48px)/1.05 'Cormorant Garamond',serif;margin:16px 0 10px}
+.price{font-size:20px;font-weight:600}.col{margin:22px 0 10px;font-size:14px;color:#444}
+#sizes{display:flex;gap:8px;flex-wrap:wrap}
+.sz{position:relative;min-width:48px;height:36px;padding:0 12px;border-radius:99px;border:1px solid #d6d4cf;background:#fff;font-size:13px;transition:.25s}
+.sz:hover{border-color:#000}.sz.on{background:#111;color:#fff;border-color:#111}
+.sz.low::after{content:"";position:absolute;top:3px;right:5px;width:6px;height:6px;border-radius:50%;background:#f59e0b}
+.note{font-size:11px;color:#888;margin-top:8px;min-height:14px}
+#add{margin-top:22px;height:54px;border:0;border-radius:14px;background:#000;color:#fff;font-size:15px;font-weight:500;transition:background .3s,transform .2s}
+#add:active{transform:scale(.98)}#add.ok{background:#17a673}
+.pp{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:60}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);z-index:30;transform:translateX(105%);padding:24px;display:flex;flex-direction:column;background:rgba(255,255,255,.88)}
+#drawer h3{font:500 28px 'Cormorant Garamond',serif;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
+#items{flex:1;overflow:auto}.it{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+.it small{color:#777;display:block;margin-top:3px}.q{display:flex;gap:8px;align-items:center;margin-top:8px}.q button{width:24px;height:24px;border-radius:50%;border:1px solid #ccc;background:#fff}
+.sub{display:flex;justify-content:space-between;font-weight:600;padding:16px 0}
+.co{height:50px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:600}
+@media(max-width:800px){#sheet{grid-template-columns:1fr;grid-template-rows:42% 1fr;overflow:auto}html,body,button{cursor:auto}#cur{display:none}}
+#splash{position:fixed;inset:0;z-index:50;background:#faf9f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .9s;text-align:center;padding:24px}#splash.off{opacity:0;pointer-events:none}#splash i{width:54px;height:54px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font:600 26px 'Cormorant Garamond',serif;font-style:normal;animation:pl 1.4s infinite}@keyframes pl{50%{transform:scale(1.12)}}#splash b{letter-spacing:.2em;font-size:18px}#splash small{letter-spacing:.3em;font-size:10px;color:#777}#msg{font-size:13px;color:#555;max-width:420px}</style></head><body>
+<div id="splash"><i>S</i><b>STUDIO</b><small>VIRTUAL STORE</small><div id="msg">Preparing the showroom…</div></div>
+<script>window.showErr=function(e){var m=document.getElementById("msg");if(m)m.textContent="Could not start the 3D store: "+((e&&e.message)||e)};window.addEventListener("error",function(ev){showErr(ev.message)})</script>
+<canvas id="c"></canvas>
+<div id="top"><button class="ib" id="snd" title="Spatial sound">♪</button>
+<div class="brand"><i>S</i><div><b>STUDIO</b><small>VIRTUAL STORE</small></div></div>
+<button class="ib" id="cartBtn">▢<span class="badge" id="bd">0</span></button></div>
+<div id="dock" class="glass"></div><div id="tag" class="glass"></div><div id="cur"></div>
+<div id="modal"><div id="sheet">
+<div class="L"><button id="x">✕</button><canvas id="mc"></canvas><div class="views" id="views"><button class="on" data-a="0">Front</button><button data-a="3.1416">Back</button><button data-a="1.5708">Side</button><button data-a="0.7854">3/4</button></div></div>
+<div class="Rt"><button class="ib" id="cartBtn2">▢<span class="badge" id="bd2">0</span></button>
+<span class="crumb" id="crumb"></span><h2 id="pn"></h2><div class="price" id="pp"></div><div class="col" id="pc"></div>
+<div id="sizes"></div><div class="note" id="note"></div><button id="add">Add to cart</button></div></div></div>
+<aside id="drawer" class="glass"><h3>Your cart <button class="ib" id="dx" style="width:34px;height:34px">✕</button></h3><div id="items"></div><div class="sub"><span>Subtotal</span><span id="st">$0.00</span></div><button class="co">Checkout</button></aside>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+try{
+if(!window.gsap)throw new Error("Animation library failed to load (network or CDN blocked)");
+const BRAND_CONFIG={name:"STUDIO",subtitle:"VIRTUAL STORE",primaryColor:"#000000",accentColor:"#10b981",currency:"$"};
+const CL=["XS","S","M","L","XL","XXL"],SH=["7","8","9","10","11"],OS=["One size"];
+const P=(id,name,category,sub,price,color,colorHex,modelType,trim,sizes)=>({id,name,category,sub,price,color,colorHex,modelType,trim,sizes:sizes||(category==="clothing"?CL:category==="shoes"?SH:OS),low:category==="clothing"?["XS"]:category==="shoes"?["11"]:[]});
+const PRODUCTS=[
+P("p1","Studio Tech Fleece Windrunner","clothing","Outerwear",98.97,"Crimson Red / Black","#d62839","jacket","#111"),
+P("p2","STUDIO Ultralight Down Jacket","clothing","Outerwear",120,"Blaze Orange","#f26a21","puffer"),
+P("p3","Studio Essential Hoodie","clothing","Tops",68,"Cobalt Blue","#3b6fb6","hoodie"),
+P("p4","Studio Field Coach Jacket","clothing","Outerwear",89,"Tobacco Brown","#7a5230","coach"),
+P("p5","Studio Utility Overshirt","clothing","Outerwear",84,"Forest Green","#3f5f3a","coach"),
+P("p6","Studio Heavyweight Hoodie","clothing","Tops",72,"Charcoal","#3a3d40","hoodie"),
+P("p7","Studio Core Tee","clothing","Tops",32,"Off White","#ecebe6","tee"),P("p8","Studio Insulated Vest","clothing","Outerwear",95,"Moss","#5d6b4a","vest")];
+PRODUCTS[0].isHero=true;
+[["Rose Court Low","#e8a6b6","#222"],["Bone Court Low","#e4dfd3","#bbb"],["Panda Dunk Low","#f4f4f2","#111"],["Royal Gold Low","#2c55a8","#e8b52a"],["Cream Gold Low","#f2efe6","#e8b52a"],["Ember Low","#e8683a","#f4f4f2"],["Violet Low","#6d4aa8","#f08a8a"],["Jade Low","#3fae94","#e9f3ee"],["Mocha Low","#6b4a34","#d9b98a"],["Sand Air","#cdb48a","#e8b52a"],["Coral Low","#ee8878","#f4f4f2"],["Ice Blue Low","#8fb4d6","#f4f4f2"]]
+.forEach((s,i)=>PRODUCTS.push(P("s"+i,"Studio "+s[0],"shoes","Sneakers",[110,95,105,115,100,110,120,108,98,130,102,112][i],s[0].split(" ")[0],s[1],"sneaker",s[2])));
+[["Cardinal Cap","#a3262f","cap"],["Gold Cap","#e6b830","cap"],["Black Cap","#17181a","cap"],["Pine Cap","#1f6b43","cap"],["Stone Cap","#b4b3ad","cap"],["Navy Cap","#2f55a6","cap"],["Rust Beanie","#d9622b","beanie"],["Ash Beanie","#8a8c8d","beanie"],["Noir Beanie","#17181a","beanie"]]
+.forEach((c,i)=>PRODUCTS.push(P("c"+i,"Studio "+c[0],"caps",c[2]==="cap"?"Caps":"Beanies",c[2]==="cap"?34:28,c[0].split(" ")[0],c[1],c[2])));
+[["Daypack","#1d1f22","backpack",78],["Weekender Duffel","#8a6a46","duffel",96],["Sling Bag","#3f5f3a","sling",44],["Leather Tote","#8c5a3a","tote",118]]
+.forEach((b,i)=>PRODUCTS.push(P("b"+i,"Studio "+b[0],"bags","Bags",b[3],"Signature","#"+b[1].slice(1),b[2])));
+
+const $=s=>document.querySelector(s),fmt=n=>BRAND_CONFIG.currency+n.toFixed(2),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mat=(c,r=.8,x={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...x});
+const tex=(w,h,fn,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const wood=mat('#d9b27c',.7),dark=mat('#2b2d30',.5,{metalness:.6});
+
+/* ---------- AssetBuilder ---------- */
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),V2=(x,y)=>new THREE.Vector2(x,y),TX={};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const chromeM=new THREE.MeshStandardMaterial({color:'#e9e9ec',metalness:1,roughness:.16}),
+oak=new THREE.MeshPhysicalMaterial({color:'#c99a5b',roughness:.5,clearcoat:.4});
+function surf(nu,nv,fn,uvs=[1,1]){const pos=[],uv=[],col=[],idx=[];
+ for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu,v=j/nv,r=fn(u,v);pos.push(r[0],r[1],r[2]);uv.push(u*uvs[0],v*uvs[1]);if(r[3]!==undefined)col.push(r[3],r[4],r[5])}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;idx.push(a,c,b,b,c,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(col.length)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g}
+function fabTex(kind,rx=1,ry=1){const key=kind+rx+'_'+ry;if(TX[key])return TX[key];
+ return TX[key]=tex(512,512,(c,w,h)=>{c.fillStyle='#808080';c.fillRect(0,0,w,h);
+  if(kind==='weave'){for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){c.fillStyle=((x+y)>>2)%2?'#9a9a9a':'#666';c.fillRect(x,y,4,4)}}
+  else if(kind==='knit'){for(let x=0;x<w;x+=10){const g=c.createLinearGradient(x,0,x+10,0);g.addColorStop(0,'#333');g.addColorStop(.5,'#eee');g.addColorStop(1,'#333');c.fillStyle=g;c.fillRect(x,0,10,h)}c.fillStyle='rgba(0,0,0,.25)';for(let y=0;y<h;y+=6)c.fillRect(0,y,w,2)}
+  else if(kind==='leather'){for(let i=0;i<9000;i++){const v=Math.random()*255|0;c.fillStyle=`rgba(${v},${v},${v},.35)`;c.beginPath();c.arc(Math.random()*w,Math.random()*h,1+Math.random()*3,0,7);c.fill()}}
+ },rx,ry)}
+const fabric=(c,k='weave',o={})=>{const col=new THREE.Color(c);return new THREE.MeshPhysicalMaterial({color:col,roughness:o.r??.87,bumpMap:fabTex(k,o.rx||1,o.ry||1),bumpScale:o.b??1.6,sheen:.6,sheenRoughness:.7,sheenColor:col.clone().lerp(new THREE.Color('#fff'),.35),side:THREE.DoubleSide})};
+const leather=c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.52,bumpMap:fabTex('leather'),bumpScale:2.2,clearcoat:.25,clearcoatRoughness:.5,side:THREE.DoubleSide});
+const tube=(pts,r,mt,closed=false,seg=40)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>V(q[0],q[1],q[2])),closed),seg,r,8,closed),mt),
+lathe=(pts,mt,seg=36)=>new THREE.Mesh(new THREE.LatheGeometry(pts.map(q=>V2(q[0],q[1])),seg),mt),
+se=(a,n)=>{const s=Math.sin(a),c=Math.cos(a);return[Math.sign(c)*Math.pow(Math.abs(c),2/n),Math.sign(s)*Math.pow(Math.abs(s),2/n)]};
+function hanger(){const g=new THREE.Group(),sh=[[-.2,-.19,0],[-.12,-.145,0],[-.04,-.118,0],[0,-.108,0],[.04,-.118,0],[.12,-.145,0],[.2,-.19,0]];
+ g.add(tube(sh,.0065,oak,false,48));g.add(tube([[-.2,-.19,0],[0,-.19,0],[.2,-.19,0]],.006,oak,false,12));
+ const hk=[[0,-.108,0],[0,-.05,-.02],[0,.04,-.02],[0,.07,-.012],[0,.08,0],[0,.07,.012],[0,.052,.02],[0,.045,.016]];g.add(tube(hk,.0028,chromeM,false,40));
+ g.add(lathe([[0,-.104],[.012,-.104],[.009,-.096],[.005,-.088],[0,-.088]],chromeM,16));return g}
+
+/* ---------- Real jacket GLB (loaded once, cloned per hanger) ---------- */
+const JACKET_URL='https://raw.githubusercontent.com/diggaviprajwal/3d/main/jacket.glb',
+ J_TOP=-.08,   // collar top, just above the hanger's shoulder arc so shoulders rest on it
+ J_H=.8,J_W=.46, // max height / width in hanger units
+ TINT=0;       // 0 = original textures; e.g. .25 for subtle per-product colour variation
+const draco=new DRACOLoader();draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+const gltfLoader=new GLTFLoader();gltfLoader.setDRACOLoader(draco);
+function normalizeJacket(m){const b=new THREE.Box3().setFromObject(m),s=b.getSize(V(0,0,0)),k=Math.min(J_H/s.y,J_W/s.x);
+ m.scale.multiplyScalar(k);m.updateMatrixWorld(true);b.setFromObject(m);const c=b.getCenter(V(0,0,0));
+ m.position.x-=c.x;m.position.z-=c.z;m.position.y+=J_TOP-b.max.y;const w=new THREE.Group();w.add(m);return w}
+/* XHR instead of fetch(): some sandboxed previews throw DataCloneError on fetch Requests */
+function xhrGet(url,type='arraybuffer'){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('GET',url,true);x.responseType=type;
+ x.onload=()=>(x.status>=200&&x.status<300)||(x.status===0&&x.response)?res(x.response):rej(new Error(`HTTP ${x.status} for ${url}`));
+ x.onerror=()=>rej(new Error(`Network error (CORS or offline) for ${url}`));x.send()})}
+/* Draco decoder files are also fetched internally — route them through XHR too */
+draco._loadLibrary=(url,type)=>xhrGet(draco.decoderPath+url,type==='arraybuffer'?'arraybuffer':'text');
+const jacketReady=xhrGet(JACKET_URL)
+ .then(buf=>new Promise((res,rej)=>gltfLoader.parse(buf,'',res,rej)))
+ .then(gltf=>{const m=gltf.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});console.info('[STUDIO] jacket.glb loaded');return normalizeJacket(m)})
+ .catch(e=>{console.error('[STUDIO] jacket.glb failed to load — showing placeholder:',e);const b=new THREE.Mesh(new THREE.BoxGeometry(.4,.7,.14),mat('#bdbab3',.8));b.position.y=J_TOP-.35;b.castShadow=true;const w=new THREE.Group();w.add(b);return w});
+function jacketClone(t,p){const c=SkeletonUtils.clone(t);
+ if(TINT>0){const col=new THREE.Color(p.colorHex);c.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(x=>x.clone()):o.material.clone();(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>x.color&&x.color.lerp(col,TINT))}})}
+ tuneEnv(c);return c}
+function garment(p){const g=new THREE.Group();g.add(hanger());jacketReady.then(t=>g.add(jacketClone(t,p)));return g}
+
+function sneaker(p){const g=new THREE.Group(),L=.3,x=t=>-L/2+t*L,
+ wd=t=>{const a=t>=.62?Math.sqrt(Math.max(0,1-Math.pow((t-.62)/.38,2.2))):.72+.28*Math.sqrt(Math.max(0,1-Math.pow((.62-t)/.62,2)));return .057*a*Math.sqrt(Math.min(1,t/.05))},
+ hS=t=>.024+.028*Math.pow(1-t,2.2),sp=t=>.03*Math.pow(t,4),hU=t=>.034*Math.exp(-Math.pow((t-.1)/.28,2))+.027,yb=t=>.012+hS(t)+sp(t);
+ const sole=(y0,hf,k,mt)=>g.add(new THREE.Mesh(surf(32,48,(u,v)=>{const[cx,cy]=se(u*Math.PI*2,3.2);return[x(v),y0(v)+sp(v)+hf(v)*(.5+.5*cy),cx*wd(v)*k]}),mt));
+ sole(()=>0,()=>.012,1,mat('#c9b48a',.9));sole(()=>.012,hS,1.02,mat('#f4f3ef',.55));
+ const up=(t0,t1,k,mt,a0=0,a1=1)=>g.add(new THREE.Mesh(surf(32,40,(u,v)=>{const t=lerp(t0,t1,v),a=lerp(a0,a1,u)*Math.PI;return[x(t),yb(t)+hU(t)*Math.pow(Math.sin(a),.75)*k,Math.cos(a)*wd(t)*.98*k]},[3,3]),mt)),
+ lm=leather(p.colorHex),lt=leather(p.trim);up(0,1,1,lm);up(.8,1,1.018,lt);up(0,.2,1.022,lt);up(.24,.56,1.012,lt,.08,.92);
+ const top=t=>yb(t)+hU(t),cp=[];for(let i=0;i<14;i++){const a=i/14*Math.PI*2;cp.push([x(.14)+.034*Math.cos(a),top(.14)+.002,.026*Math.sin(a)])}
+ g.add(tube(cp,.0065,leather('#2a2a2c'),true,28));const hole=new THREE.Mesh(new THREE.CircleGeometry(1,24),mat('#15151a',.9));hole.scale.set(.038,.028,1);hole.rotation.x=-Math.PI/2;hole.position.set(x(.14),top(.14)-.001,0);g.add(hole);
+ const A=V(x(.34),top(.34)+.004,0),B=V(x(.19),top(.19)+.03,0);g.add(new THREE.Mesh(surf(6,12,(u,v)=>{const q=A.clone().lerp(B,v);return[q.x,q.y+.008*Math.sin(v*Math.PI)+.004,(u-.5)*.046*(1-.15*v)]}),fabric('#f1efe8','weave')));
+ const lace=mat('#f4f3ef',.9),yA=(t,kk)=>yb(t)+hU(t)*Math.pow(Math.sin(Math.acos(kk)),.75)+.003;
+ for(let i=0;i<4;i++){const t0=.3+i*.055,t1=t0+.055;[1,-1].forEach(s=>g.add(tube([[x(t0),yA(t0,.5),-.5*wd(t0)*s],[x((t0+t1)/2),top((t0+t1)/2)+.005,0],[x(t1),yA(t1,.5),.5*wd(t1)*s]],.0022,lace,false,12)))}
+ return g}
+function cap(p){const g=new THREE.Group(),m=fabric(p.colorHex,'weave',{rx:10,ry:10,b:2}),sm=mat(new THREE.Color(p.colorHex).multiplyScalar(.7),.8),R0=.095,
+ cr=(a,el)=>{const c=Math.cos(el);return[R0*Math.sin(a)*c,.098*Math.sin(el),R0*1.05*Math.cos(a)*c]};
+ for(let k=0;k<6;k++){g.add(new THREE.Mesh(surf(14,24,(u,v)=>{const a=(k+u)*Math.PI/3,el=v*Math.PI/2*.985,pf=1+.035*Math.sin(u*Math.PI)*Math.cos(el),q=cr(a,el);return[q[0]*pf,q[1]*(1+.02*Math.sin(u*Math.PI)),q[2]*pf]},[4,4]),m));
+  g.add(tube(Array.from({length:12},(_,i)=>cr(k*Math.PI/3,i/11*Math.PI/2*.985).map(c=>c*1.004)),.0016,sm,false,24))}
+ const bt=lathe([[0,.006],[.008,.005],[.012,0],[.008,-.003],[0,-.003]],m,16);bt.position.y=.098;g.add(bt);g.add(lathe([[.0935,-.006],[.0965,-.006],[.0965,.014],[.0935,.014]],sm,40));
+ const sh=new THREE.Shape();sh.moveTo(-.088,0);sh.bezierCurveTo(-.118,.06,-.07,.118,0,.118);sh.bezierCurveTo(.07,.118,.118,.06,.088,0);sh.lineTo(-.088,0);
+ const bg=new THREE.ExtrudeGeometry(sh,{depth:.003,bevelEnabled:true,bevelSize:.0012,bevelThickness:.0012,bevelSegments:2,curveSegments:24}),pp=bg.attributes.position;
+ for(let i=0;i<pp.count;i++){const X=pp.getX(i),Y=pp.getY(i),Z=pp.getZ(i);pp.setXYZ(i,X,Z-4*X*X-1.4*Y*Y,Y)}bg.computeVertexNormals();
+ const br=new THREE.Mesh(bg,fabric(p.colorHex,'weave',{rx:4,ry:4}));br.position.set(0,0,.06);g.add(br);return g}
+function beanie(p){const g=new THREE.Group(),mt=fabric(p.colorHex,'knit',{rx:24,ry:4,b:2.6}),dome=[];for(let i=0;i<=22;i++){const a=i/22*Math.PI/2;dome.push([.09*Math.cos(a)+.005,.05+.085*Math.sin(a)])}
+ [lathe(dome,mt,72),lathe([[.093,0],[.099,.004],[.101,.03],[.099,.055],[.094,.06],[.092,.03],[.091,0]],mt,72)].forEach(m=>{const q=m.geometry.attributes.position;for(let i=0;i<q.count;i++){const X=q.getX(i),Z=q.getZ(i),f=1+.03*Math.sin(Math.atan2(Z,X)*48);q.setX(i,X*f);q.setZ(i,Z*f)}m.geometry.computeVertexNormals();g.add(m)});return g}
+function bag(p){const g=new THREE.Group(),t=p.modelType,m=leather(p.colorHex),dk=leather(new THREE.Color(p.colorHex).multiplyScalar(.55)),
+ body=(nu,nv,fn,mt=m)=>g.add(new THREE.Mesh(surf(nu,nv,fn,[6,3]),mt)),ev=(v,n=5)=>Math.pow(Math.max(0,1-Math.pow(Math.abs(2*v-1),n)),.5),dr=(r,pts)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(.011,.0028,10,24,Math.PI*1.6),chromeM);o.position.set(...pts);g.add(o)};
+ if(t==='duffel'){const Lh=.46;body(40,48,(u,v)=>{const e=ev(v),[cx,cy]=se(u*Math.PI*2,3.4);let y=.085+.085*cy*e;if(cy<0)y-=.012*Math.sin(v*Math.PI);return[(v-.5)*Lh,y,.1*cx*e]});
+  [-1,1].forEach(s=>{g.add(tube([[-.085,.165,.035*s],[-.06,.235,.035*s],[0,.255,.035*s],[.06,.235,.035*s],[.085,.165,.035*s]],.008,dk,false,30));[-.088,.088].forEach(X=>dr(0,[X,.168,.035*s]))});
+  g.add(tube(Array.from({length:14},(_,i)=>{const v=i/13;return[(v-.5)*Lh*.98,.17*ev(v)+.004,0]}),.003,chromeM,false,40))}
+ else if(t==='backpack'){const H=.42;body(40,40,(u,v)=>{const e=ev(v,8),[cx,cy]=se(u*Math.PI*2,3);return[.14*cx*e*(1-.05*v),v*H,(.065+.035*(1-v))*cy*e]});
+  g.add(new THREE.Mesh(surf(32,24,(u,v)=>{const e=ev(v,6),[cx,cy]=se(u*Math.PI*2,3);return[.1*cx*e,.03+v*.2,.09+.03*cy*e]},[4,2]),dk));
+  [-1,1].forEach(s=>g.add(tube([[.07*s,.38,-.07],[.09*s,.25,-.11],[.085*s,.12,-.11],[.07*s,.03,-.09]],.011,dk,false,24)));
+  g.add(tube([[-.04,.42,0],[-.03,.47,0],[.03,.47,0],[.04,.42,0]],.007,dk,false,16));g.add(tube(Array.from({length:12},(_,i)=>{const X=-.11+i*.22/11;return[X,.41-.04*Math.pow(X*8,2)*.1,0]}),.003,chromeM,false,24));dr(0,[0,.17,.122])}
+ else if(t==='tote'){body(40,30,(u,v)=>{const e=Math.pow(Math.min(1,v*8),.5),[cx,cy]=se(u*Math.PI*2,6);return[(.125+.03*v)*cx*e,v*.3,(.05+.015*v)*cy*e+.004*Math.sin(u*40)*v]});
+  [-1,1].forEach(s=>g.add(tube([[-.07,.28,.055*s],[-.078,.4,.055*s],[0,.46,.055*s],[.078,.4,.055*s],[.07,.28,.055*s]],.008,dk,false,30)));dr(0,[0,.26,.07])}
+ else{body(36,36,(u,v)=>{const e=ev(v,4),[cx,cy]=se(u*Math.PI*2,2.6);return[(v-.5)*.26,.075+.075*cy*e,.04*cx*e]});
+  g.add(tube([[-.12,.06,0],[-.14,.2,0],[-.08,.4,0],[0,.46,0],[.08,.4,0],[.14,.2,0],[.12,.06,0]],.009,dk,false,40));[-.125,.125].forEach(X=>dr(0,[X,.06,0]));
+  g.add(tube(Array.from({length:12},(_,i)=>{const v=i/11;return[(v-.5)*.25,.152*ev(v,4),0]}),.003,chromeM,false,24))}
+ return g}
+function buildProduct(p){const t=p.modelType;let g=p.category==="clothing"?garment(p):t==="sneaker"?sneaker(p):t==="cap"?cap(p):t==="beanie"?beanie(p):bag(p);g.traverse(o=>{o.castShadow=true});return g}
+function tuneEnv(r){r.traverse(o=>{const m=o.material;if(!m||m.isSpriteMaterial||m.isMeshBasicMaterial)return;(Array.isArray(m)?m:[m]).forEach(x=>{x.envMapIntensity=x.metalness>.5?1.3:x.isMeshPhysicalMaterial?.8:.25})})}
+
+/* ---------- main scene ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
+const S=new THREE.Scene();S.background=new THREE.Color('#faf9f6');S.fog=new THREE.Fog('#faf9f6',12,35);
+const C=new THREE.PerspectiveCamera(50,1,.1,60);
+const envTex=(()=>{const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene();es.background=new THREE.Color('#6f6b64');
+[[0,6,0,8,.2,8,4],[6,2,0,.2,5,6,2.5],[-6,2,2,.2,4,5,2],[0,3,-6,10,5,.2,1.5],[0,2,6,6,3,.2,1.2]].forEach(([x,y,z,w,h,d,i])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i*.97,i*.92)}));m.position.set(x,y,z);es.add(m)});
+return pm.fromScene(es,.03).texture})();S.environment=envTex;
+S.add(new THREE.HemisphereLight('#fff4e4','#d8c3a2',.9));
+const key=new THREE.DirectionalLight('#fff1dc',1.5);key.position.set(3,6,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8,far:20});key.shadow.bias=-.0004;key.shadow.radius=4;S.add(key);const rim=new THREE.DirectionalLight("#ffe9cf",.8);rim.position.set(0,3,-5);S.add(rim);
+[[-2,0],[2,0],[-3.5,-2],[3,-2.5]].forEach(([x,z])=>{const l=new THREE.PointLight('#ffe2b8',6,9);l.position.set(x,3.2,z);S.add(l);const d=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.02,16),mat('#fff',.3,{emissive:'#fff',emissiveIntensity:2}));d.position.set(x,3.39,z);S.add(d)});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(10,11),new THREE.MeshStandardMaterial({roughness:.55,map:tex(1024,1024,(c,w,h)=>{for(let i=0;i<12;i++){const l=60+Math.random()*14;c.fillStyle=`hsl(34,${42+Math.random()*10}%,${l}%)`;c.fillRect(0,i*h/12,w,h/12);for(let k=0;k<26;k++){c.strokeStyle=`rgba(120,80,40,${Math.random()*.16})`;c.beginPath();const y=i*h/12+Math.random()*h/12;c.moveTo(0,y);c.bezierCurveTo(w*.3,y+3,w*.6,y-3,w,y);c.stroke()}c.fillStyle='rgba(90,60,30,.35)';c.fillRect(0,i*h/12,w,2);const o=Math.random()*w;c.fillRect(o,i*h/12,2,h/12)}})}));
+floor.rotation.x=-Math.PI/2;floor.position.z=1.5;floor.receiveShadow=true;S.add(floor);
+const wm=mat('#f0ece4',.95);
+[[10,3.4,0,1.7,-4,0],[11,3.4,-5,1.7,1.5,Math.PI/2],[11,3.4,5,1.7,1.5,-Math.PI/2],[10,3.4,0,1.7,7,Math.PI],[10,11,0,3.4,1.5,Math.PI/2,1]].forEach(([w,h,x,y,z,ry,ce])=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),wm);o.position.set(x,y,z);if(ce){o.rotation.x=Math.PI/2}else o.rotation.y=ry;o.receiveShadow=true;S.add(o)});
+[[-4.9,0],[4.9,0]].forEach(([x])=>{const e=new THREE.Mesh(new THREE.BoxGeometry(.2,.05,10),mat('#fff',.5,{emissive:'#ffdca8',emissiveIntensity:1.6}));e.position.set(x,3.3,1.5);S.add(e)});
+const eb=new THREE.Mesh(new THREE.BoxGeometry(10,.05,.2),mat('#fff',.5,{emissive:'#ffdca8',emissiveIntensity:1.6}));eb.position.set(0,3.3,-3.9);S.add(eb);
+const sg=tex(1024,256,(c,w,h)=>{c.clearRect(0,0,w,h);const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#9a9a9a');g.addColorStop(.5,'#eee');g.addColorStop(1,'#888');c.fillStyle=g;c.textAlign='center';c.font='700 130px Inter,sans-serif';c.fillText('STUDIO',w/2,150);c.font='500 38px Inter,sans-serif';c.fillText('V I R T U A L   S T O R E',w/2,215)});
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.8),new THREE.MeshStandardMaterial({map:sg,transparent:true,metalness:.9,roughness:.3,emissive:'#fff',emissiveMap:sg,emissiveIntensity:.25}));sign.position.set(-1.4,2.55,-3.9);S.add(sign);
+const halo=new THREE.Mesh(new THREE.PlaneGeometry(4,1.3),new THREE.MeshBasicMaterial({map:tex(64,64,(c)=>{const g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,225,170,.7)');g.addColorStop(1,'rgba(255,225,170,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}),transparent:true,depthWrite:false}));halo.position.set(-1.4,2.55,-3.95);S.add(halo);
+
+const pick=[],rack=[],byCat=c=>PRODUCTS.filter(p=>p.category===c);
+const place=(p,pos,ry=0,sc=1)=>{const g=buildProduct(p);g.position.copy(pos);g.rotation.y=ry;g.scale.setScalar(sc);g.userData={p,s:sc,by:pos.y};S.add(g);pick.push(g);return g};
+{const rl=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,3.3,12),dark);rl.rotation.z=Math.PI/2;rl.position.set(0,1.78,0);rl.castShadow=true;S.add(rl);
+[-1.6,1.6].forEach(x=>{const v=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.78,12),dark);v.position.set(x,.89,0);v.castShadow=true;S.add(v);const f=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,.9),dark);f.position.set(x,.025,0);f.castShadow=true;S.add(f)});
+const gl=tex(64,64,c=>{const g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,190,110,.85)');g.addColorStop(1,'rgba(255,190,110,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
+const order=["p3","p4","p2","p5","p8","p6","p7","p1"].map(id=>PRODUCTS.find(p=>p.id===id));
+order.forEach((p,i)=>{const x=-1.47+i*.42,g=place(p,new THREE.Vector3(x,1.72,0),Math.PI/2);const h=new THREE.Sprite(new THREE.SpriteMaterial({map:gl,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));h.scale.set(1.5,1.5,1);h.position.set(0,-.5,-.12);g.add(h);g.userData.rack={i,x,h};rack.push(g)})}
+{const bp=new THREE.Mesh(new THREE.BoxGeometry(.1,2.1,3.2),mat('#fff4e2',.6,{emissive:'#ffe6c0',emissiveIntensity:.5}));bp.position.set(-4.95,1.65,0);S.add(bp);
+const sh=byCat("shoes");[.85,1.35,1.85,2.35].forEach((y,r)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.04,3.2),wood);b.position.set(-4.7,y,0);b.castShadow=b.receiveShadow=true;S.add(b);const led=new THREE.Mesh(new THREE.BoxGeometry(.04,.02,3.1),mat('#fff',.4,{emissive:'#ffe2b0',emissiveIntensity:2.2}));led.position.set(-4.5,y+.46,0);S.add(led);
+ for(let c=0;c<3;c++)place(sh[r*3+c],new THREE.Vector3(-4.7,y+.02,-.95+c*.95),Math.PI/2,1.45)})}
+{const pb=new THREE.Mesh(new THREE.BoxGeometry(.04,1.9,1.9),new THREE.MeshStandardMaterial({roughness:.7,map:tex(512,512,(c,w,h)=>{c.fillStyle='#e0bd8c';c.fillRect(0,0,w,h);c.fillStyle='rgba(80,50,20,.55)';for(let x=8;x<w;x+=16)for(let y=8;y<h;y+=16){c.beginPath();c.arc(x,y,2,0,7);c.fill()}})}));pb.position.set(4.97,1.7,-1.5);pb.castShadow=true;S.add(pb);
+byCat("caps").forEach((p,i)=>{const g=place(p,new THREE.Vector3(4.93,2.2-Math.floor(i/3)*.55,-1.5-.55+(i%3)*.55),0,2.2);g.setRotationFromMatrix(new THREE.Matrix4().makeBasis(V(0,0,1),V(-1,0,0),V(0,-1,0)))})}
+{const bg=byCat("bags");[[2.0,.45],[3.1,.45],[4.2,.45],[2.0,1.25],[3.1,1.25],[4.2,1.25]].forEach(([x,y],i)=>{const bx=new THREE.Mesh(new THREE.BoxGeometry(1,.04,.5),wood);bx.position.set(x,y-.02,-3.7);bx.castShadow=bx.receiveShadow=true;S.add(bx);if(bg[i])place(bg[i],new THREE.Vector3(x,y,-3.7),i*.3-.3,1.5)});
+[1.45,2.55,3.65,4.75].forEach(x=>{const v=new THREE.Mesh(new THREE.BoxGeometry(.04,1.5,.5),wood);v.position.set(x,.75,-3.7);v.castShadow=true;S.add(v)});
+const t=new THREE.Mesh(new THREE.BoxGeometry(3.4,.04,.5),wood);t.position.set(3.1,1.52,-3.7);S.add(t)}
+
+/* ---------- camera ---------- */
+const VIEWS={store:{x:.6,y:1.9,z:6.3,lx:0,ly:1.25,lz:-1,fov:50},clothing:{x:0,y:1.35,z:3.1,lx:0,ly:1.2,lz:0,fov:48},caps:{x:2.4,y:1.65,z:-.6,lx:5,ly:1.75,lz:-1.5,fov:46},bags:{x:2.6,y:1.4,z:-.2,lx:3.1,ly:.85,lz:-3.7,fov:50},shoes:{x:-2.5,y:1.55,z:1.5,lx:-5,ly:1.5,lz:0,fov:52}};
+const cam={...VIEWS.store},o={yaw:0,pitch:0,zoom:1},ot={yaw:0,pitch:0,zoom:1};let curView='store';
+["store","clothing","caps","bags","shoes"].forEach(k=>{const b=document.createElement('button');b.textContent=k[0].toUpperCase()+k.slice(1);b.dataset.k=k;b.onclick=()=>go(k);$('#dock').append(b)});
+function go(k){curView=k;document.querySelectorAll('#dock button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));gsap.to(cam,{...VIEWS[k],duration:1.7,ease:'power3.inOut'});gsap.to(ot,{yaw:0,pitch:0,zoom:1,duration:1.2});blip(440)}
+const Y=new THREE.Vector3(0,1,0),v3=new THREE.Vector3();
+function applyCam(){o.yaw+=(ot.yaw-o.yaw)*.08;o.pitch+=(ot.pitch-o.pitch)*.08;o.zoom+=(ot.zoom-o.zoom)*.08;
+v3.set(cam.x-cam.lx,cam.y-cam.ly,cam.z-cam.lz).multiplyScalar(o.zoom).applyAxisAngle(Y,o.yaw);v3.y+=o.pitch*v3.length();
+C.position.set(clamp(cam.lx+v3.x,-4.6,4.6),clamp(cam.ly+v3.y,.7,3),clamp(cam.lz+v3.z,-3.4,6.8));C.fov=cam.fov;C.updateProjectionMatrix();C.lookAt(cam.lx,cam.ly,cam.lz)}
+
+/* ---------- sound ---------- */
+let sound=false,AC;function blip(f=660){if(!sound)return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();const a=AC.createOscillator(),g=AC.createGain();a.frequency.value=f;a.type='sine';g.gain.value=.04;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.18);a.connect(g).connect(AC.destination);a.start();a.stop(AC.currentTime+.2)}
+$('#snd').onclick=e=>{sound=!sound;e.currentTarget.style.background=sound?'#fff':'';blip(520)};
+
+/* ---------- interaction ---------- */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(9,9),cur=$('#cur'),tag=$('#tag');let hov=null,down=null,moved=0;
+const owner=x=>{while(x&&!x.userData.p)x=x.parent;return x};
+function setHover(g){if(g===hov)return;hov=g;cur.classList.toggle('h',!!g);if(g){const p=g.userData.p;tag.innerHTML=`${p.name} <span style="opacity:.5">•</span> ${fmt(p.price)}`;tag.classList.add('on');blip(780)}else tag.classList.remove('on')}
+const cv=$('#c');
+cv.addEventListener('pointermove',e=>{cur.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);ot.yaw=clamp(ot.yaw-dx*.004,-.55,.55);ot.pitch=clamp(ot.pitch+dy*.002,-.15,.2);down={x:e.clientX,y:e.clientY}}});
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};moved=0;mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);hit()});
+cv.addEventListener('pointerup',()=>{down=null;if(moved<6&&hov)openModal(hov.userData.p)});
+cv.addEventListener('wheel',e=>{ot.zoom=clamp(ot.zoom+e.deltaY*.0008,.75,1.2)},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.target!==cv)cur.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
+function hit(){ray.setFromCamera(mouse,C);const h=ray.intersectObjects(pick,true)[0];setHover(h?owner(h.object):null)}
+
+/* ---------- modal ---------- */
+const MR=new THREE.WebGLRenderer({canvas:$('#mc'),antialias:true,alpha:true});MR.setPixelRatio(Math.min(devicePixelRatio,2));MR.shadowMap.enabled=true;MR.outputColorSpace=THREE.SRGBColorSpace;MR.toneMapping=THREE.ACESFilmicToneMapping;
+const MS=new THREE.Scene(),MC=new THREE.PerspectiveCamera(32,1,.1,30);MC.position.set(0,1.1,5.2);MC.lookAt(0,.95,0);
+MS.environment=envTex;MS.add(new THREE.HemisphereLight('#fff','#cfcac0',.7));const ml=new THREE.DirectionalLight('#fff',2);ml.position.set(2,4,4);ml.castShadow=true;ml.shadow.mapSize.set(1024,1024);MS.add(ml);
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.05,48),mat('#f3f2ee',.4));disc.position.y=-.025;disc.receiveShadow=true;MS.add(disc);
+const pv=new THREE.Group();MS.add(pv);let model=null,modalOpen=false,cp=null,vel=0,auto=true,mdown=null,size=null,autoT;
+function fitModal(){const L=$('.L');MR.setSize(L.clientWidth,L.clientHeight,false);MC.aspect=L.clientWidth/L.clientHeight;MC.updateProjectionMatrix()}
+function showModel(m,p){pv.clear();model=m;const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new THREE.Vector3()),k=1.9/Math.max(sz.y,sz.x*1.1,sz.z);m.scale.setScalar(k);b.setFromObject(m);const c=b.getCenter(new THREE.Vector3());m.position.set(-c.x,-b.min.y+(p.category==="clothing"?.08:.02),-c.z);pv.add(m);tuneEnv(m)}
+function openModal(p){cp=p;blip(300);$('#crumb').textContent=`${p.category[0].toUpperCase()+p.category.slice(1)} / ${p.sub}`;$('#pn').textContent=p.name;$('#pp').textContent=fmt(p.price);$('#pc').textContent=p.color;
+ size=p.sizes[Math.min(2,p.sizes.length-1)];drawSizes();
+ pv.clear();model=null;pv.rotation.set(0,0,0);vel=0;auto=true;
+ if(p.category==="clothing")jacketReady.then(t=>{if(cp===p&&modalOpen){const m=jacketClone(t,p);m.traverse(x=>{if(x.isMesh)x.castShadow=true});showModel(m,p)}});
+ else showModel(buildProduct(p),p);
+ const m=$('#modal');m.style.display='block';modalOpen=true;fitModal();hov&&setHover(null);
+ gsap.fromTo(m,{opacity:0},{opacity:1,duration:.4});gsap.fromTo('#sheet',{y:60,scale:.96},{y:0,scale:1,duration:.8,ease:'back.out(1.3)'});gsap.fromTo(cam,{fov:cam.fov},{fov:cam.fov-8,duration:.6,overwrite:false});
+ $('#add').className='';$('#add').textContent='Add to cart';document.querySelectorAll('#views button').forEach((b,i)=>b.classList.toggle('on',i===0))}
+function closeModal(){gsap.to('#sheet',{y:40,scale:.97,opacity:0,duration:.35});gsap.to('#modal',{opacity:0,duration:.4,onComplete:()=>{$('#modal').style.display='none';gsap.set('#sheet',{opacity:1});modalOpen=false}});gsap.to(cam,{fov:VIEWS[curView].fov,duration:.8,ease:'power2.out'})}
+$('#x').onclick=closeModal;addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen)closeModal()});
+function drawSizes(){const w=$('#sizes');w.innerHTML='';cp.sizes.forEach(s=>{const b=document.createElement('button');b.className='sz'+(s===size?' on':'')+(cp.low.includes(s)?' low':'');b.textContent=s;b.onclick=()=>{size=s;drawSizes();blip(600)};w.append(b)});$('#note').textContent=cp.low.includes(size)?`Low stock in ${size}`:''}
+const ml_=$('.L canvas');ml_.addEventListener('pointerdown',e=>{mdown={x:e.clientX,y:e.clientY};auto=false;clearTimeout(autoT);gsap.killTweensOf(pv.rotation)});
+addEventListener('pointerup',()=>{if(mdown){mdown=null;autoT=setTimeout(()=>auto=true,3000)}});
+addEventListener('pointermove',e=>{if(mdown){vel=(e.clientX-mdown.x)*.012;pv.rotation.y+=vel;pv.rotation.x=clamp(pv.rotation.x+(e.clientY-mdown.y)*.004,-.35,.35);mdown={x:e.clientX,y:e.clientY}}});
+$('#views').onclick=e=>{const a=e.target.dataset.a;if(a===undefined)return;auto=false;clearTimeout(autoT);vel=0;const t=+a,r=pv.rotation.y,tg=Math.round((r-t)/(2*Math.PI))*2*Math.PI+t;gsap.to(pv.rotation,{y:tg,x:0,duration:1,ease:'power3.inOut'});document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b===e.target));autoT=setTimeout(()=>auto=true,4000)};
+
+/* ---------- cart ---------- */
+let cart=[];const drw=$('#drawer');
+function renderCart(){const n=cart.reduce((a,c)=>a+c.q,0);['#bd','#bd2'].forEach(s=>$(s).textContent=n);$('#st').textContent=fmt(cart.reduce((a,c)=>a+c.q*c.p.price,0));
+$('#items').innerHTML=cart.length?'':'<p style="color:#888;font-size:14px">Your cart is empty.</p>';
+cart.forEach((c,i)=>{const d=document.createElement('div');d.className='it';d.innerHTML=`<div><b>${c.p.name}</b><small>${c.p.color} • ${c.s}</small><div class="q"><button data-i="${i}" data-d="-1">−</button>${c.q}<button data-i="${i}" data-d="1">+</button></div></div><div>${fmt(c.p.price*c.q)}</div>`;$('#items').append(d)})}
+$('#items').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;cart[i].q+=+e.target.dataset.d;if(cart[i].q<1)cart.splice(i,1);renderCart()};
+const openCart=()=>gsap.to(drw,{transform:'translateX(0)',duration:.6,ease:'power3.out'}),closeCart=()=>gsap.to(drw,{transform:'translateX(105%)',duration:.5,ease:'power3.in'});
+$('#cartBtn').onclick=$('#cartBtn2').onclick=openCart;$('#dx').onclick=closeCart;
+$('#add').onclick=()=>{const b=$('#add');if(b.classList.contains('ok')||b.dataset.l)return;b.dataset.l=1;b.textContent='Adding…';
+ setTimeout(()=>{const f=cart.find(c=>c.p.id===cp.id&&c.s===size);f?f.q++:cart.push({p:cp,s:size,q:1});renderCart();b.textContent='Added to cart ✓';b.className='ok';delete b.dataset.l;blip(880);
+  const r=b.getBoundingClientRect();for(let i=0;i<16;i++){const d=document.createElement('i');d.className='pp';d.style.cssText+=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;background:${['#10b981','#fbbf24','#fff','#34d399'][i%4]}`;document.body.append(d);gsap.to(d,{x:(Math.random()-.5)*260,y:(Math.random()-.8)*160,opacity:0,scale:.2,duration:.9,ease:'power2.out',onComplete:()=>d.remove()})}
+  gsap.fromTo('#bd2',{scale:1.8},{scale:1,duration:.5,ease:'back.out(3)'});gsap.fromTo('#bd',{scale:1.8},{scale:1,duration:.5,ease:'back.out(3)'});
+  setTimeout(()=>{b.className='';b.textContent='Add to cart'},2000)},750)};
+renderCart();
+
+/* ---------- loop ---------- */
+function resize(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();modalOpen&&fitModal()}addEventListener('resize',resize);resize();
+const L=(a,b,t=.12)=>a+(b-a)*t;let hi=-1;
+let booted=0;function tick(){requestAnimationFrame(tick);if(!booted){booted=1;setTimeout(()=>$("#splash").classList.add("off"),400)}
+ if(modalOpen){if(auto&&mdown===null)pv.rotation.y+=.006;else if(mdown===null){vel*=.92;pv.rotation.y+=vel}MR.render(MS,MC);return}
+ applyCam();if(!down)hit();
+ hi=hov&&hov.userData.rack?hov.userData.rack.i:-1;
+ rack.forEach(g=>{const r=g.userData.rack,h=r.i===hi;let tx=r.x;if(hi>=0&&!h)tx+=Math.sign(r.i-hi)*.22;g.position.x=L(g.position.x,tx);g.position.y=L(g.position.y,1.72+(h?.15:0));g.rotation.y=L(g.rotation.y,h?0:Math.PI/2);g.scale.setScalar(L(g.scale.x,h?1.12:1));r.h.material.opacity=L(r.h.material.opacity,h?.9:0)});
+ pick.forEach(g=>{if(!g.userData.rack)g.scale.setScalar(L(g.scale.x,g.userData.s*(g===hov?1.12:1)))});
+ if(hov){const q=hov.position.clone();q.y+=hov.userData.rack?-1.0:-.22;q.project(C);tag.style.transform=`translate(${(q.x*.5+.5)*innerWidth}px,${(-q.y*.5+.5)*innerHeight}px) translate(-50%,0)`}
+ halo.material.opacity=.8+Math.sin(performance.now()/1800)*.1;
+ R.render(S,C)}
+tuneEnv(S);go('store');window.__dbg={openModal,PRODUCTS,go,buildProduct,jacketReady};
+tick();
+}catch(e){console.error(e);showErr(e)}
+</script></body></html>
